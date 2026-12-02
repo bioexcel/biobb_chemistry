@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 
 """Module containing the ReduceRemoveHydrogens class and the command line interface."""
+import logging
 import os
+import subprocess
 from typing import Optional
 from biobb_common.generic.biobb_object import BiobbObject, launcher
 from biobb_common.tools import file_utils as fu
@@ -74,15 +76,25 @@ class ReduceRemoveHydrogens(BiobbObject):
         # create command line instruction
         self.cmd = self.create_cmd(self.stage_io_dict, self.out_log, self.err_log)
 
-        # Run Biobb block
-        self.run_biobb()
-
         # reduce -Trim always exits with -1 (255): its return code is only set by the
-        # optimization step, which -Trim skips. Success is given by the output file.
+        # optimization step, which -Trim skips. Success is given by the output file, so
+        # raise_error is applied here, after that check, and not inside run_biobb.
+        raise_error, self.raise_error = self.raise_error, False
+        try:
+            # Run Biobb block
+            self.run_biobb()
+        finally:
+            self.raise_error = raise_error
+
         output_path = self.sandbox_file("output_path")
         if self.return_code == 255 and os.path.isfile(output_path) and os.path.getsize(output_path) > 0:
             fu.log("reduce -Trim exit code 255 ignored: it is always returned when the optimization is skipped", self.out_log, self.global_log)
             self.return_code = 0
+
+        if self.raise_error and self.return_code != 0:
+            fu.log(f"Command failed with exit code {self.return_code}, raising an exception (raise_error is enabled)",
+                   self.out_log, self.global_log, level=logging.ERROR)
+            raise subprocess.CalledProcessError(self.return_code, " ".join(self.cmd))
 
 
 reduce_remove_hydrogens = launcher(ReduceRemoveHydrogens)

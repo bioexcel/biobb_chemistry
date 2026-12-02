@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## What's new in version [5.4.1](https://github.com/bioexcel/biobb_chemistry/releases/tag/v5.4.1)?
+
+### Changes
+
+* [FIX] `reduce_remove_hydrogens`: with `raise_error` enabled, the block no longer fails on the exit code 255 that `reduce -Trim` always returns (reduce only sets its return code in the optimization step, which `-Trim` skips). The code is checked after the output file, so a real failure still raises.
+
 ## What's new in version [5.4.0](https://github.com/bioexcel/biobb_chemistry/releases/tag/v5.4.0)?
 
 ### Changes
