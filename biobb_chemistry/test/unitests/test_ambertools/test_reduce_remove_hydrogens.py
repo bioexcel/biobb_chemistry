@@ -16,3 +16,10 @@ class TestReduceRemoveHydrogens():
         assert fx.not_empty(self.paths['output_path'])
         assert fx.exe_success(returncode)
         # assert fx.equal(self.paths['output_path'], self.paths['ref_output_reduce_path'])
+
+    def test_remove_hydrogens_raise_error(self):
+        # reduce -Trim exits with 255 on success: raise_error must not turn that into an error
+        properties = {**self.properties, 'raise_error': True}
+        returncode = reduce_remove_hydrogens(properties=properties, **self.paths)
+        assert fx.not_empty(self.paths['output_path'])
+        assert fx.exe_success(returncode)
